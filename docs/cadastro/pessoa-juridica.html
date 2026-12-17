@@ -879,16 +879,16 @@
 
 
 <script src="../js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>document.addEventListener('DOMContentLoaded',()=>{
-const sb=window.supabase.createClient('https://sjyopwvsfzplrbgkfsiu.supabase.co','sb_publishable_cCElVvFsjiAqYUNllCRTkw_C8neo8y4');
+const sb=window.supabase.createClient('https://sjyopwvsfzplrbgkfsiu.supabase.co','sb_publishable_cCElVvFsjiAqYUNllCRTkw_C8neo8y4',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const form=document.getElementById('form-pj'),msg=document.getElementById('mensagem-formulario'); if(!form)return;
 form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('button[type=submit]'),fd=new FormData(form),arq=fd.get('portfolio');
 if(!document.getElementById('consentimento').checked){msg.innerHTML='<div class="alert alert-error">É necessário aceitar a declaração para enviar o cadastro.</div>';return}
 if(!arq||!arq.size){msg.innerHTML='<div class="alert alert-error">Selecione o portfólio.</div>';return} if(arq.size>5*1024*1024){msg.innerHTML='<div class="alert alert-error">O portfólio deve ter no máximo 5 MB.</div>';return}
 const ext=(arq.name.split('.').pop()||'').toLowerCase();if(!['pdf','docx'].includes(ext)){msg.innerHTML='<div class="alert alert-error">Envie o portfólio em PDF ou DOCX.</div>';return}
 btn.disabled=true;btn.textContent='Enviando...';msg.innerHTML='';let caminho=null;
-try{const submissionId=crypto.randomUUID();caminho=`terceirizados/${submissionId}/portfolio-${Date.now()}.${ext}`;const up=await sb.storage.from('documentos').upload(caminho,arq,{contentType:arq.type||'application/octet-stream',upsert:false});if(up.error)throw up.error;
+try{const submissionId=crypto.randomUUID();caminho=`terceirizados/${submissionId}/portfolio-${Date.now()}.${ext}`;const up=await sb.storage.from('documentos').upload(caminho,arq,{contentType:ext==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',upsert:false});if(up.error)throw up.error;
 const payload={submission_id:submissionId,tipo:'PJ',razao_social:fd.get('razao_social'),nome_fantasia:fd.get('nome_fantasia')||null,cpf_cnpj:fd.get('cnpj'),capital_social:fd.get('capital_social')||null,regime_tributario:fd.get('regime_tributario')||null,inscricao_estadual:fd.get('inscricao_estadual')||null,inscricao_municipal:fd.get('inscricao_municipal')||null,cidade:fd.get('municipio'),estado:String(fd.get('estado')||'').toUpperCase(),cep:fd.get('cep')||null,endereco:fd.get('endereco')||null,complemento:fd.get('complemento')||null,contato_nome:fd.get('contato_nome'),telefone:fd.get('telefone'),telefone_secundario:fd.get('telefone_secundario')||null,email:fd.get('email'),tipo_atividade:fd.get('tipo_atividade'),setor_atividade:fd.get('setor_atividade'),observacoes:fd.get('observacoes')||null,curriculo_path:caminho,consentimento:true,consentimento_versao:'2026-10-pj-01',consentimento_em:new Date().toISOString()};
 const ins=await sb.from('terceirizados').insert(payload);if(ins.error){await sb.storage.from('documentos').remove([caminho]);throw ins.error}
 msg.innerHTML='<div style="padding:22px;border-radius:10px;background:#ecfdf3;border:1px solid #86efac;margin-bottom:25px"><strong>Cadastro realizado com sucesso!</strong><br>Os dados da empresa e o portfólio foram enviados.</div>';form.reset();msg.scrollIntoView({behavior:'smooth',block:'center'});
-}catch(err){console.error(err);msg.innerHTML=`<div class="alert alert-error"><strong>Não foi possível concluir o cadastro.</strong><br>${err.message||'Tente novamente.'}</div>`}finally{btn.disabled=false;btn.textContent='Enviar cadastro'}})
+}catch(err){console.error(err);msg.innerHTML=`<div class="alert alert-error"><strong>Não foi possível concluir o cadastro.</strong><br>Confira os dados e o arquivo e tente novamente.</div>`}finally{btn.disabled=false;btn.textContent='Enviar cadastro'}})
 });</script></body></html>
