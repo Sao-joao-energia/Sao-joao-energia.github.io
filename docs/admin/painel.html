@@ -9,7 +9,7 @@
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const sb=supabase.createClient('https://sjyopwvsfzplrbgkfsiu.supabase.co','sb_publishable_cCElVvFsjiAqYUNllCRTkw_C8neo8y4');let dados=[],todos=[],selecionado=null,tipoAtual='PF';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function proteger(){const {data}=await sb.auth.getSession();if(!data.session){location.replace('login.html');return false}return true}
+async function proteger(){const {data,error}=await sb.auth.getUser();if(error||!data.user){location.replace('login.html');return false}const {data:admin,error:falha}=await sb.from('portal_admins').select('user_id').eq('user_id',data.user.id).maybeSingle();if(falha||!admin){await sb.auth.signOut({scope:'local'});location.replace('login.html');return false}return true}
 const area=x=>x.area_interesse||x.setor_atividade||''; const nome=x=>x.razao_social||x.nome_fantasia||'';
 const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const prof=x=>String(x.profissao||'').trim();
