@@ -892,7 +892,7 @@
 <script src="../js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>document.addEventListener('DOMContentLoaded', () => {
  const SUPABASE_URL='https://sjyopwvsfzplrbgkfsiu.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_cCElVvFsjiAqYUNllCRTkw_C8neo8y4';
- const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const form=document.getElementById('form-pf'), msg=document.getElementById('mensagem-formulario');
  if(!form) return;
  const profissao=document.getElementById('profissao'), outra=document.getElementById('outra_profissao'), grupo=document.getElementById('outroGrupo');
@@ -905,11 +905,11 @@
   const ext=(arq.name.split('.').pop()||'').toLowerCase(); if(!['pdf','docx'].includes(ext)){msg.innerHTML='<div class="alert alert-error">Envie o currículo em PDF ou DOCX.</div>';return;}
   btn.disabled=true;btn.textContent='Enviando...';msg.innerHTML=''; let caminho=null;
   try{ const submissionId=crypto.randomUUID(); caminho=`terceirizados/${submissionId}/curriculo-${Date.now()}.${ext}`;
-   const up=await sb.storage.from('documentos').upload(caminho,arq,{contentType:arq.type||'application/octet-stream',upsert:false}); if(up.error) throw up.error;
+   const up=await sb.storage.from('documentos').upload(caminho,arq,{contentType:ext==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',upsert:false}); if(up.error) throw up.error;
    const payload={submission_id:submissionId,tipo:'PF',razao_social:fd.get('nome'),cidade:fd.get('municipio'),estado:fd.get('estado'),telefone:fd.get('telefone'),telefone_secundario:fd.get('telefone_secundario')||null,email:fd.get('email'),faixa_etaria:fd.get('faixa_etaria'),area_interesse:fd.get('area_interesse'),profissao:fd.get('profissao')==='Outros'?String(fd.get('outra_profissao')||'').trim():fd.get('profissao'),escolaridade:fd.get('escolaridade'),experiencias:fd.get('experiencias'),cursos:fd.get('cursos')||null,perfil_profissional:fd.get('perfil_profissional')||null,curriculo_path:caminho,consentimento:true,consentimento_versao:'2026-10-adv-01',consentimento_em:new Date().toISOString()};
    const ins=await sb.from('terceirizados').insert(payload); if(ins.error){await sb.storage.from('documentos').remove([caminho]);throw ins.error;}
    msg.innerHTML='<div style="padding:22px;border-radius:10px;background:#ecfdf3;border:1px solid #86efac;margin-bottom:25px"><strong>Cadastro realizado com sucesso!</strong><br>Seus dados e currículo foram enviados para o banco de talentos.</div>'; form.reset(); msg.scrollIntoView({behavior:'smooth',block:'center'});
-  }catch(err){console.error(err);msg.innerHTML=`<div class="alert alert-error"><strong>Não foi possível concluir o cadastro.</strong><br>${err.message||'Tente novamente.'}</div>`;}
+  }catch(err){console.error(err);msg.innerHTML=`<div class="alert alert-error"><strong>Não foi possível concluir o cadastro.</strong><br>Confira os dados e o arquivo e tente novamente.</div>`;}
   finally{btn.disabled=false;btn.textContent='Enviar cadastro';}
  });
 });</script></body></html>
