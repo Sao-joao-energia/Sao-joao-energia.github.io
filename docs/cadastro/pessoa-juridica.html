@@ -3,7 +3,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Cadastro de Pessoa Física · SJE - São João Energia</title>
+<title>Cadastro de Pessoa Jurídica · SJE - São João Energia</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <link href="../css/style.css" rel="stylesheet"/>
@@ -466,7 +466,8 @@
 </div></div>
 <div class="form-section"><h3>Portfólio</h3><div class="form-group form-group-full"><label for="portfolio">Anexe o portfólio da empresa *</label><input accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" id="portfolio" name="portfolio" required type="file"><small>Formatos aceitos: PDF ou DOCX. Tamanho máximo: 5 MB.</small></div></div>
 <div class="form-section"><h3>Declaração e privacidade</h3><div style="padding:18px;border:1px solid #d7dee8;border-radius:10px;background:#f8fafc;line-height:1.6"><p>Declaro que as informações empresariais fornecidas são verdadeiras e autorizo seu uso pela SÃO JOÃO ENERGIA S/A para análise e contato relacionados a oportunidades da UTE Tupã. Dados pessoais do representante serão tratados apenas para contato e gestão deste cadastro.</p></div><label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:600"><input id="consentimento" name="consentimento" required style="width:auto;margin-top:4px" type="checkbox"> <span>LI E CONCORDO com a declaração e com o tratamento dos dados informados para esta finalidade. *</span></label></div>
-<div id="mensagem-formulario"></div><div class="form-actions"><button class="btn btn-primary" type="submit">Enviar cadastro</button></div>
+<div class="form-section"><h3>Verificação de segurança</h3><div class="cf-turnstile" data-sitekey="0x4AAAAAAG-HJMV4w1L74V_f" data-action="cadastro_pj" data-callback="portalCaptchaOk" data-expired-callback="portalCaptchaExpired" data-error-callback="portalCaptchaError" data-language="pt-br" data-size="flexible" data-refresh-expired="auto"></div><small id="turnstile-status" role="status" aria-live="polite">Aguardando a verificação de segurança…</small></div>
+<div id="mensagem-formulario" aria-live="polite"></div><div class="form-actions"><button class="btn btn-primary" type="submit" disabled>Enviar cadastro</button></div>
 </form></div></main>
 <!-- ========================================================== -->
 <!-- ESTILO DA PÁGINA -->
@@ -878,17 +879,5 @@
 
 
 
-<script src="../js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>document.addEventListener('DOMContentLoaded',()=>{
-const sb=window.supabase.createClient('https://sjyopwvsfzplrbgkfsiu.supabase.co','sb_publishable_cCElVvFsjiAqYUNllCRTkw_C8neo8y4',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const form=document.getElementById('form-pj'),msg=document.getElementById('mensagem-formulario'); if(!form)return;
-form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('button[type=submit]'),fd=new FormData(form),arq=fd.get('portfolio');
-if(!document.getElementById('consentimento').checked){msg.innerHTML='<div class="alert alert-error">É necessário aceitar a declaração para enviar o cadastro.</div>';return}
-if(!arq||!arq.size){msg.innerHTML='<div class="alert alert-error">Selecione o portfólio.</div>';return} if(arq.size>5*1024*1024){msg.innerHTML='<div class="alert alert-error">O portfólio deve ter no máximo 5 MB.</div>';return}
-const ext=(arq.name.split('.').pop()||'').toLowerCase();if(!['pdf','docx'].includes(ext)){msg.innerHTML='<div class="alert alert-error">Envie o portfólio em PDF ou DOCX.</div>';return}
-btn.disabled=true;btn.textContent='Enviando...';msg.innerHTML='';let caminho=null;
-try{const submissionId=crypto.randomUUID();caminho=`terceirizados/${submissionId}/portfolio-${Date.now()}.${ext}`;const up=await sb.storage.from('documentos').upload(caminho,arq,{contentType:ext==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',upsert:false});if(up.error)throw up.error;
-const payload={submission_id:submissionId,tipo:'PJ',razao_social:fd.get('razao_social'),nome_fantasia:fd.get('nome_fantasia')||null,cpf_cnpj:fd.get('cnpj'),capital_social:fd.get('capital_social')||null,regime_tributario:fd.get('regime_tributario')||null,inscricao_estadual:fd.get('inscricao_estadual')||null,inscricao_municipal:fd.get('inscricao_municipal')||null,cidade:fd.get('municipio'),estado:String(fd.get('estado')||'').toUpperCase(),cep:fd.get('cep')||null,endereco:fd.get('endereco')||null,complemento:fd.get('complemento')||null,contato_nome:fd.get('contato_nome'),telefone:fd.get('telefone'),telefone_secundario:fd.get('telefone_secundario')||null,email:fd.get('email'),tipo_atividade:fd.get('tipo_atividade'),setor_atividade:fd.get('setor_atividade'),observacoes:fd.get('observacoes')||null,curriculo_path:caminho,consentimento:true,consentimento_versao:'2026-10-pj-01',consentimento_em:new Date().toISOString()};
-const ins=await sb.from('terceirizados').insert(payload);if(ins.error){await sb.storage.from('documentos').remove([caminho]);throw ins.error}
-msg.innerHTML='<div style="padding:22px;border-radius:10px;background:#ecfdf3;border:1px solid #86efac;margin-bottom:25px"><strong>Cadastro realizado com sucesso!</strong><br>Os dados da empresa e o portfólio foram enviados.</div>';form.reset();msg.scrollIntoView({behavior:'smooth',block:'center'});
-}catch(err){console.error(err);msg.innerHTML=`<div class="alert alert-error"><strong>Não foi possível concluir o cadastro.</strong><br>Confira os dados e o arquivo e tente novamente.</div>`}finally{btn.disabled=false;btn.textContent='Enviar cadastro'}})
-});</script></body></html>
+<script src="../js/main.js"></script><script src="../js/cadastro-seguro.js?v=1"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script></body></html>

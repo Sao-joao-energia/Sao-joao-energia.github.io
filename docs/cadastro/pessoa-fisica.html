@@ -453,7 +453,8 @@
 <div class="container">
 <div class="cadastro-box">
 <div class="cadastro-box-header"><h2>Cadastro de profissional</h2><p>Informe somente os dados necessários para futuras oportunidades da UTE Tupã. O cadastro é voluntário e não representa garantia de contratação.</p></div>
-<div id="mensagem-formulario"></div>
+<div class="form-section"><h3>Verificação de segurança</h3><div class="cf-turnstile" data-sitekey="0x4AAAAAAG-HJMV4w1L74V_f" data-action="cadastro_pf" data-callback="portalCaptchaOk" data-expired-callback="portalCaptchaExpired" data-error-callback="portalCaptchaError" data-language="pt-br" data-size="flexible" data-refresh-expired="auto"></div><small id="turnstile-status" role="status" aria-live="polite">Aguardando a verificação de segurança…</small></div>
+<div id="mensagem-formulario" aria-live="polite"></div>
 <form action="#" class="cadastro-form" enctype="multipart/form-data" id="form-pf" method="POST">
 <div class="form-section"><h3>Identificação básica e contato</h3><div class="form-grid">
 <div class="form-group form-group-full"><label for="nome">Nome completo *</label><input autocomplete="name" id="nome" name="nome" required="" type="text"/></div>
@@ -473,7 +474,7 @@
 </div></div>
 <div class="form-section"><h3>Currículo</h3><div class="form-group form-group-full"><label for="curriculo">Anexe seu currículo *</label><input accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" id="curriculo" name="curriculo" required="" type="file"/><small>Formatos aceitos: PDF ou DOCX. Tamanho máximo: 5 MB. Não inclua CPF, RG, PIS/PASEP, CTPS, endereço residencial completo, dados bancários, fotografia ou dados pessoais sensíveis no currículo.</small></div></div>
 <div class="form-section"><h3>Termo de consentimento</h3><div style="padding:18px;border:1px solid #d7dee8;border-radius:10px;background:#f8fafc;line-height:1.6"><p>Ao consentir, você autoriza a SÃO JOÃO ENERGIA S/A a tratar os dados pessoais comuns fornecidos neste formulário e no currículo exclusivamente para composição do banco de talentos, triagem, avaliação de competências e contato sobre futuras oportunidades da UTE TUPÃ, em Macaé/RJ, pelo prazo de até 36 meses.</p><p>O envio não garante contratação, vaga ou entrevista. Os dados não serão comercializados e o acesso será restrito à equipe autorizada de recrutamento e aos operadores de tecnologia necessários à plataforma. Você poderá solicitar acesso, correção, eliminação ou revogação do consentimento pelo canal de privacidade a ser formalmente informado pela SJE.</p></div><label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:600"><input id="consentimento" name="consentimento" required="" style="width:auto;margin-top:4px" type="checkbox"/> <span>CONCORDO E CONSINTO EXPRESSAMENTE com o tratamento dos meus dados pessoais para a finalidade e pelo prazo informados acima. *</span></label></div>
-<div id="mensagem-formulario"></div><div class="form-actions"><button class="btn btn-primary" type="submit">Enviar cadastro</button></div>
+<div id="mensagem-formulario"></div><div class="form-actions"><button class="btn btn-primary" type="submit" disabled>Enviar cadastro</button></div>
 </form>
 </div>
 </div>
@@ -889,27 +890,5 @@
 
 
 
-<script src="../js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>document.addEventListener('DOMContentLoaded', () => {
- const SUPABASE_URL='https://sjyopwvsfzplrbgkfsiu.supabase.co';
- const SUPABASE_PUBLISHABLE_KEY='sb_publishable_cCElVvFsjiAqYUNllCRTkw_C8neo8y4';
- const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
- const form=document.getElementById('form-pf'), msg=document.getElementById('mensagem-formulario');
- if(!form) return;
- const profissao=document.getElementById('profissao'), outra=document.getElementById('outra_profissao'), grupo=document.getElementById('outroGrupo');
- function syncProf(){const ativo=profissao.value==='Outros';grupo.hidden=!ativo;outra.disabled=!ativo;outra.required=ativo;}
- profissao.addEventListener('change',syncProf);form.addEventListener('reset',()=>setTimeout(syncProf,0));syncProf();
- form.addEventListener('submit', async (e)=>{ e.preventDefault(); const btn=form.querySelector('button[type=submit]'); const fd=new FormData(form); const arq=fd.get('curriculo');
-  if(!document.getElementById('consentimento').checked){msg.innerHTML='<div class="alert alert-error">É necessário manifestar o consentimento para enviar o cadastro.</div>';return;}
-  if(!arq||!arq.size){msg.innerHTML='<div class="alert alert-error">Selecione o currículo.</div>';return;}
-  if(arq.size>5*1024*1024){msg.innerHTML='<div class="alert alert-error">O currículo deve ter no máximo 5 MB.</div>';return;}
-  const ext=(arq.name.split('.').pop()||'').toLowerCase(); if(!['pdf','docx'].includes(ext)){msg.innerHTML='<div class="alert alert-error">Envie o currículo em PDF ou DOCX.</div>';return;}
-  btn.disabled=true;btn.textContent='Enviando...';msg.innerHTML=''; let caminho=null;
-  try{ const submissionId=crypto.randomUUID(); caminho=`terceirizados/${submissionId}/curriculo-${Date.now()}.${ext}`;
-   const up=await sb.storage.from('documentos').upload(caminho,arq,{contentType:ext==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',upsert:false}); if(up.error) throw up.error;
-   const payload={submission_id:submissionId,tipo:'PF',razao_social:fd.get('nome'),cidade:fd.get('municipio'),estado:fd.get('estado'),telefone:fd.get('telefone'),telefone_secundario:fd.get('telefone_secundario')||null,email:fd.get('email'),faixa_etaria:fd.get('faixa_etaria'),area_interesse:fd.get('area_interesse'),profissao:fd.get('profissao')==='Outros'?String(fd.get('outra_profissao')||'').trim():fd.get('profissao'),escolaridade:fd.get('escolaridade'),experiencias:fd.get('experiencias'),cursos:fd.get('cursos')||null,perfil_profissional:fd.get('perfil_profissional')||null,curriculo_path:caminho,consentimento:true,consentimento_versao:'2026-10-adv-01',consentimento_em:new Date().toISOString()};
-   const ins=await sb.from('terceirizados').insert(payload); if(ins.error){await sb.storage.from('documentos').remove([caminho]);throw ins.error;}
-   msg.innerHTML='<div style="padding:22px;border-radius:10px;background:#ecfdf3;border:1px solid #86efac;margin-bottom:25px"><strong>Cadastro realizado com sucesso!</strong><br>Seus dados e currículo foram enviados para o banco de talentos.</div>'; form.reset(); msg.scrollIntoView({behavior:'smooth',block:'center'});
-  }catch(err){console.error(err);msg.innerHTML=`<div class="alert alert-error"><strong>Não foi possível concluir o cadastro.</strong><br>Confira os dados e o arquivo e tente novamente.</div>`;}
-  finally{btn.disabled=false;btn.textContent='Enviar cadastro';}
- });
-});</script></body></html>
+<script src="../js/main.js"></script><script src="../js/cadastro-seguro.js?v=1"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script></body></html>
