@@ -531,10 +531,6 @@ main:focus{outline:none}
 .photo-plate{position:absolute;top:var(--s-4);right:calc(-1 * var(--s-3));bottom:calc(-1 * var(--s-3));left:var(--s-4);border-radius:var(--r-md);background:var(--accent);opacity:.14}
 .photo figure{position:relative;margin:0;background:var(--surface);padding:12px;border-radius:var(--r-md);box-shadow:0 24px 50px rgba(19,88,158,.16)}
 .photo img{display:block;width:100%;aspect-ratio:454 / 612;object-fit:cover;border-radius:var(--r-sm)}
-.badge{position:absolute;left:calc(-1 * var(--s-2));bottom:var(--s-5);background:var(--surface);border-radius:var(--r-md);box-shadow:0 14px 30px rgba(19,88,158,.18);padding:var(--s-2);display:flex;align-items:center;gap:12px}
-.badge .icon-tile{width:40px;height:40px;color:var(--accent-on-dark)}
-.badge strong{font-size:var(--fs-body);color:var(--navy)}
-.badge span.sub{font-size:var(--fs-small);color:var(--text-muted)}
 
 /* Valores */
 .value{border-top:3px solid var(--brand);gap:var(--s-1)}
@@ -612,7 +608,6 @@ html[data-mbar-off] .mbar{transform:translateY(110%);visibility:hidden}
   .sec{padding:56px var(--s-2)}
   .sec-head.center{align-items:flex-start;text-align:left;margin:0}
   .container.stack{gap:var(--s-4) !important}
-  .badge .stack{gap:2px}
   .split{gap:var(--s-5)}
   .btnrow > .btn{width:100%}
 
@@ -666,7 +661,6 @@ html[data-mbar-off] .mbar{transform:translateY(110%);visibility:hidden}
   #mulheres .photo-plate{display:none}
   #mulheres figure{padding:0;box-shadow:none;background:none}
   #mulheres .photo img{aspect-ratio:4 / 3;object-position:center 6%;border-radius:var(--r-md)}
-  .badge{left:12px;bottom:12px;padding:12px;box-shadow:0 8px 20px rgba(19,88,158,.18)}
   .features{gap:12px}
   .features .icon-tile{width:40px;height:40px}
 
@@ -943,10 +937,6 @@ html[data-mbar-off] .mbar{transform:translateY(110%);visibility:hidden}
             <img class="mulheres-slide" src="img/mulheres-sje-03.png" alt="Profissional da SJE com capacete branco e camisa azul" loading="lazy" />
           </div>
         </figure>
-        <div class="badge">
-          <span class="icon-tile tint-navy"><svg aria-hidden="true" width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
-          <span class="stack" style="line-height: 1.3"><strong>Mulheres em todas</strong><span class="sub">as áreas do projeto</span></span>
-        </div>
       </div>
     </div>
   </section>
